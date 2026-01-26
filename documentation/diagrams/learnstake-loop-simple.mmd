@@ -1,0 +1,35 @@
+graph TB
+    subgraph OUTER[ ]
+        CORE([LEARNSTAKE<br/>HACKATHON<br/>BUILD])
+        
+        PHASE1[01<br/>CORE<br/>EVALUATION]
+        PHASE2[02<br/>SMART<br/>CONTRACTS]
+        PHASE3[03<br/>OPIK<br/>SHOWCASE]
+        PHASE4[04<br/>SUBMISSION]
+        DOGFOOD[05<br/>DOGFOOD<br/>& ITERATE]
+        GRANTS[06<br/>GRANT<br/>APPLICATIONS]
+        
+        PHASE1 --> PHASE2
+        PHASE2 --> PHASE3
+        PHASE3 --> PHASE4
+        PHASE4 --> DOGFOOD
+        DOGFOOD --> GRANTS
+        GRANTS -.-> PHASE1
+        
+        CORE -.-> PHASE1
+        CORE -.-> PHASE2
+        CORE -.-> PHASE3
+        CORE -.-> PHASE4
+        CORE -.-> DOGFOOD
+        CORE -.-> GRANTS
+    end
+    
+    style OUTER fill:#fff,stroke:#000,stroke-width:4px
+    style CORE fill:#000,stroke:#000,color:#fff,stroke-width:4px
+    
+    style PHASE1 fill:#fff,stroke:#000,stroke-width:3px,color:#000
+    style PHASE2 fill:#fff,stroke:#000,stroke-width:3px,color:#000
+    style PHASE3 fill:#fff,stroke:#000,stroke-width:3px,color:#000
+    style PHASE4 fill:#fff,stroke:#000,stroke-width:3px,color:#000
+    style DOGFOOD fill:#fff,stroke:#000,stroke-width:3px,color:#000
+    style GRANTS fill:#fff,stroke:#000,stroke-width:3px,color:#000

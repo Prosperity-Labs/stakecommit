@@ -1,0 +1,159 @@
+graph TD
+    START([START HACKATHON<br/>Jan 26, 4:30 PM])
+    
+    %% Phase 1 Decision
+    P1_START{Phase 1<br/>Core Evaluation<br/>8 hours}
+    P1_1[Task 1.1<br/>Project Setup<br/>30min]
+    P1_2[Task 1.2<br/>Claude API<br/>1hr]
+    P1_3[Task 1.3<br/>Opik Config<br/>1.5hrs]
+    P1_4[Task 1.4<br/>Test Dataset<br/>1hr]
+    P1_5[Task 1.5<br/>Submit UI<br/>2hrs]
+    P1_CHECK{Phase 1<br/>Complete?}
+    P1_BLOCKED{Blocked?<br/>Skip or Debug?}
+    
+    %% Phase 2 Decision
+    P2_START{Phase 2<br/>Smart Contracts<br/>8 hours}
+    P2_1[Task 2.1<br/>Contract Dev<br/>2hrs]
+    P2_2[Task 2.2<br/>Deploy Base<br/>1hr]
+    P2_3[Task 2.3<br/>Deploy Arbitrum<br/>1hr]
+    P2_MULTI{On Schedule?<br/>Multi-chain?}
+    P2_4[Task 2.4<br/>Wagmi Setup<br/>2hrs]
+    P2_5[Task 2.5<br/>Stake Flow<br/>2hrs]
+    P2_CHECK{Phase 2<br/>Complete?}
+    
+    %% Phase 3 Decision
+    P3_START{Phase 3<br/>Opik Showcase<br/>8 hours}
+    P3_1[Task 3.1<br/>Expand Dataset<br/>1hr]
+    P3_2[Task 3.2<br/>Baseline Run<br/>1hr]
+    P3_3[Task 3.3<br/>Agent Optimizer<br/>3hrs]
+    P3_LEARN{Add LEARN<br/>Path Demo?}
+    P3_4[Task 3.4<br/>LEARN Path<br/>2hrs]
+    P3_5[Task 3.5<br/>Dashboard<br/>1hr]
+    P3_CHECK{Phase 3<br/>Complete?}
+    
+    %% Phase 4 Decision
+    P4_START{Phase 4<br/>Submission<br/>12 hours}
+    P4_1[Task 4.1<br/>Demo Video<br/>2hrs]
+    P4_2[Task 4.2<br/>Documentation<br/>2hrs]
+    P4_3[Task 4.3<br/>Deploy Vercel<br/>1hr]
+    P4_4[Task 4.4<br/>QA Testing<br/>1.5hrs]
+    P4_5[Task 4.5<br/>Submit<br/>30min]
+    
+    %% Time Check Decision Points
+    TIME_CHECK1{Hour 8<br/>On Track?}
+    TIME_CHECK2{Hour 16<br/>On Track?}
+    TIME_CHECK3{Hour 24<br/>On Track?}
+    
+    %% Contingency Paths
+    CUT_SCOPE[CUT SCOPE<br/>Decision 4]
+    SKIP_ARBI[Skip Arbitrum<br/>Just Base]
+    SKIP_LEARN[Skip LEARN<br/>Pitch Only]
+    MINIMAL[MINIMAL VIABLE<br/>Core + One Chain]
+    
+    %% Final States
+    SUBMIT([SUBMIT HACKATHON<br/>Monday 12pm])
+    SUCCESS([SUCCESS 🎉<br/>ITERATE<br/>Week 1 Feb 3])
+    
+    %% Main Flow
+    START --> P1_START
+    P1_START --> P1_1
+    P1_1 --> P1_2
+    P1_2 --> P1_3
+    P1_3 --> P1_4
+    P1_4 --> P1_5
+    P1_5 --> P1_CHECK
+    
+    P1_CHECK -->|Yes| TIME_CHECK1
+    P1_CHECK -->|Blocked| P1_BLOCKED
+    P1_BLOCKED -->|Debug 2hrs max| P1_5
+    P1_BLOCKED -->|Skip feature| TIME_CHECK1
+    
+    TIME_CHECK1 -->|On Track| P2_START
+    TIME_CHECK1 -->|Behind 2hrs+| CUT_SCOPE
+    
+    P2_START --> P2_1
+    P2_1 --> P2_2
+    P2_2 --> P2_MULTI
+    P2_MULTI -->|Yes| P2_3
+    P2_MULTI -->|No/Behind| SKIP_ARBI
+    P2_3 --> P2_4
+    SKIP_ARBI --> P2_4
+    P2_4 --> P2_5
+    P2_5 --> P2_CHECK
+    
+    P2_CHECK -->|Yes| TIME_CHECK2
+    
+    TIME_CHECK2 -->|On Track| P3_START
+    TIME_CHECK2 -->|Behind 2hrs+| CUT_SCOPE
+    
+    P3_START --> P3_1
+    P3_1 --> P3_2
+    P3_2 --> P3_3
+    P3_3 --> P3_LEARN
+    P3_LEARN -->|Yes - 2hrs| P3_4
+    P3_LEARN -->|No/Behind| SKIP_LEARN
+    P3_4 --> P3_5
+    SKIP_LEARN --> P3_5
+    P3_5 --> P3_CHECK
+    
+    P3_CHECK -->|Yes| TIME_CHECK3
+    
+    TIME_CHECK3 -->|On Track| P4_START
+    TIME_CHECK3 -->|Behind| CUT_SCOPE
+    
+    CUT_SCOPE --> MINIMAL
+    MINIMAL --> P4_START
+    
+    P4_START --> P4_1
+    P4_1 --> P4_2
+    P4_2 --> P4_3
+    P4_3 --> P4_4
+    P4_4 --> P4_5
+    P4_5 --> SUBMIT
+    
+    SUBMIT --> SUCCESS
+    
+    %% Styling
+    style START fill:#000,stroke:#000,color:#fff,stroke-width:4px
+    style SUBMIT fill:#000,stroke:#000,color:#fff,stroke-width:4px
+    style SUCCESS fill:#000,stroke:#000,color:#fff,stroke-width:4px
+    
+    style P1_START fill:#fff,stroke:#000,stroke-width:3px
+    style P2_START fill:#fff,stroke:#000,stroke-width:3px
+    style P3_START fill:#fff,stroke:#000,stroke-width:3px
+    style P4_START fill:#fff,stroke:#000,stroke-width:3px
+    
+    style P1_CHECK fill:#fff,stroke:#000,stroke-width:2px
+    style P2_CHECK fill:#fff,stroke:#000,stroke-width:2px
+    style P3_CHECK fill:#fff,stroke:#000,stroke-width:2px
+    
+    style TIME_CHECK1 fill:#fff,stroke:#000,stroke-width:3px
+    style TIME_CHECK2 fill:#fff,stroke:#000,stroke-width:3px
+    style TIME_CHECK3 fill:#fff,stroke:#000,stroke-width:3px
+    
+    style CUT_SCOPE fill:#fff,stroke:#000,stroke-width:3px
+    style MINIMAL fill:#fff,stroke:#000,stroke-width:3px
+    
+    style P1_1 fill:#fff,stroke:#000,stroke-width:2px
+    style P1_2 fill:#fff,stroke:#000,stroke-width:2px
+    style P1_3 fill:#fff,stroke:#000,stroke-width:2px
+    style P1_4 fill:#fff,stroke:#000,stroke-width:2px
+    style P1_5 fill:#fff,stroke:#000,stroke-width:2px
+    
+    style P2_1 fill:#fff,stroke:#000,stroke-width:2px
+    style P2_2 fill:#fff,stroke:#000,stroke-width:2px
+    style P2_3 fill:#fff,stroke:#000,stroke-width:2px
+    style P2_4 fill:#fff,stroke:#000,stroke-width:2px
+    style P2_5 fill:#fff,stroke:#000,stroke-width:2px
+    
+    style P3_1 fill:#fff,stroke:#000,stroke-width:2px
+    style P3_2 fill:#fff,stroke:#000,stroke-width:2px
+    style P3_3 fill:#fff,stroke:#000,stroke-width:2px
+    style P3_4 fill:#fff,stroke:#000,stroke-width:2px
+    style P3_5 fill:#fff,stroke:#000,stroke-width:2px
+    
+    style P4_1 fill:#fff,stroke:#000,stroke-width:2px
+    style P4_2 fill:#fff,stroke:#000,stroke-width:2px
+    style P4_3 fill:#fff,stroke:#000,stroke-width:2px
+    style P4_4 fill:#fff,stroke:#000,stroke-width:2px
+    style P4_5 fill:#fff,stroke:#000,stroke-width:2px

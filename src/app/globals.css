@@ -1,0 +1,299 @@
+@import "tailwindcss";
+
+/* BRUTALIST DESIGN SYSTEM - Bold Foundation
+   Raw. Stark. Uncompromising.
+*/
+
+:root {
+  /* Core brutalist palette - pure black and white */
+  --background: #ffffff;
+  --foreground: #000000;
+  --muted: #f5f5f5;
+  --muted-foreground: #666666;
+
+  /* Brutalist shadows - hard, no blur */
+  --shadow-brutal: 4px 4px 0px 0px #000000;
+  --shadow-brutal-lg: 8px 8px 0px 0px #000000;
+  --shadow-brutal-hover: 2px 2px 0px 0px #000000;
+
+  /* Success/Error colors */
+  --success: #22c55e;
+  --success-bg: #dcfce7;
+  --error: #ef4444;
+  --error-bg: #fee2e2;
+  --warning: #f59e0b;
+  --warning-bg: #fef3c7;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter), sans-serif;
+  --font-mono: var(--font-space-mono), monospace;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-space-mono), monospace;
+}
+
+/* Brutalist typography */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-inter), sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.05em;
+}
+
+/* Selection styling */
+::selection {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+/* Brutalist utility classes */
+.brutal-border {
+  border: 2px solid var(--foreground);
+}
+
+.brutal-shadow {
+  box-shadow: var(--shadow-brutal);
+}
+
+.brutal-shadow-lg {
+  box-shadow: var(--shadow-brutal-lg);
+}
+
+/* Brutalist button base */
+.brutal-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  font-family: var(--font-space-mono), monospace;
+  font-weight: 700;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border: 2px solid var(--foreground);
+  background: var(--foreground);
+  color: var(--background);
+  box-shadow: var(--shadow-brutal);
+  transition: all 0.1s ease;
+  cursor: pointer;
+}
+
+.brutal-btn:hover:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.brutal-btn:active:not(:disabled) {
+  transform: translate(4px, 4px);
+}
+
+.brutal-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.brutal-btn-outline {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.brutal-btn-outline:hover:not(:disabled) {
+  background: var(--foreground);
+  color: var(--background);
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+/* Brutalist card */
+.brutal-card {
+  border: 2px solid var(--foreground);
+  background: var(--background);
+  box-shadow: var(--shadow-brutal);
+}
+
+.brutal-card-elevated {
+  box-shadow: var(--shadow-brutal-lg);
+  transition: all 0.1s ease;
+}
+
+.brutal-card-elevated:hover {
+  transform: translate(4px, 4px);
+  box-shadow: none;
+}
+
+.brutal-card-inverted {
+  background: var(--foreground);
+  color: var(--background);
+  box-shadow: var(--shadow-brutal);
+}
+
+/* Brutalist input */
+.brutal-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-family: var(--font-space-mono), monospace;
+  font-size: 0.875rem;
+  border: 2px solid var(--foreground);
+  background: var(--background);
+  outline: none;
+}
+
+.brutal-input:focus {
+  box-shadow: var(--shadow-brutal-hover);
+}
+
+/* Brutalist badge */
+.brutal-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  font-family: var(--font-space-mono), monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border: 2px solid var(--foreground);
+}
+
+.brutal-badge-filled {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.brutal-badge-success {
+  background: var(--success-bg);
+  color: #166534;
+  border-color: #166534;
+}
+
+.brutal-badge-error {
+  background: var(--error-bg);
+  color: #991b1b;
+  border-color: #991b1b;
+}
+
+.brutal-badge-warning {
+  background: var(--warning-bg);
+  color: #92400e;
+  border-color: #92400e;
+}
+
+/* Brutalist table */
+.brutal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-space-mono), monospace;
+  font-size: 0.875rem;
+}
+
+.brutal-table th {
+  text-align: left;
+  padding: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 2px solid var(--foreground);
+  background: var(--muted);
+}
+
+.brutal-table td {
+  padding: 1rem;
+  border-bottom: 1px solid var(--foreground);
+}
+
+.brutal-table tr:hover {
+  background: var(--muted);
+}
+
+/* Brutalist progress bar */
+.brutal-progress {
+  width: 100%;
+  height: 1.5rem;
+  border: 2px solid var(--foreground);
+  background: var(--background);
+}
+
+.brutal-progress-bar {
+  height: 100%;
+  background: var(--foreground);
+  transition: width 0.3s ease;
+}
+
+/* Grid section layout */
+.brutal-section {
+  border-bottom: 2px solid var(--foreground);
+}
+
+.brutal-section-header {
+  padding: 1.5rem;
+  border-right: 2px solid var(--foreground);
+}
+
+.brutal-section-content {
+  padding: 1.5rem;
+}
+
+/* Terminal/Log styling */
+.brutal-terminal {
+  background: #0a0a0a;
+  color: #22c55e;
+  font-family: var(--font-space-mono), monospace;
+  font-size: 0.8125rem;
+  padding: 1rem;
+  overflow-y: auto;
+  border: 2px solid var(--foreground);
+}
+
+/* Stat display */
+.brutal-stat {
+  text-align: center;
+  padding: 1.5rem;
+}
+
+.brutal-stat-value {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 3rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.brutal-stat-label {
+  font-family: var(--font-space-mono), monospace;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted-foreground);
+  margin-top: 0.5rem;
+}
+
+/* Animations */
+@keyframes brutal-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.brutal-pulse {
+  animation: brutal-pulse 1s ease-in-out infinite;
+}
+
+/* Checkbox styling */
+.brutal-checkbox {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--foreground);
+  background: var(--background);
+  cursor: pointer;
+  appearance: none;
+}
+
+.brutal-checkbox:checked {
+  background: var(--foreground);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3E%3C/svg%3E");
+}
