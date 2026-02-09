@@ -258,10 +258,16 @@ h1, h2, h3, h4, h5, h6 {
 
 .brutal-stat-value {
   font-family: var(--font-inter), sans-serif;
-  font-size: 3rem;
+  font-size: 1.75rem;
   font-weight: 900;
   line-height: 1;
   letter-spacing: -0.05em;
+}
+
+@media (min-width: 768px) {
+  .brutal-stat-value {
+    font-size: 2rem;
+  }
 }
 
 .brutal-stat-label {

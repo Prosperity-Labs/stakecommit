@@ -1,54 +1,57 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { useAccount, useChainId } from "wagmi";
 import WalletConnect from "@/components/WalletConnect";
+import PoolStats from "@/components/PoolStats";
+import WeekProgress from "@/components/WeekProgress";
 import {
   useCommitment,
   useProgress,
   useCanRelease,
-  useSubmitProof,
   useRelease,
   formatCommitment,
 } from "@/lib/wagmi/hooks";
 import { getContractConfig, SUPPORTED_CHAINS } from "@/lib/contracts";
 
+// Mock pool data for demo (will be replaced with real contract data)
+const MOCK_POOL_DATA = {
+  poolFunds: BigInt("350000000000000000"), // 0.35 ETH
+  completers: 12,
+  activeLearners: 47,
+  totalStaked: BigInt("2350000000000000000"), // 2.35 ETH
+};
+
 export default function DashboardPage() {
   const { address, isConnected } = useAccount();
   const chainId = useChainId();
 
-  const { data: commitmentData, refetch: refetchCommitment } = useCommitment(address, chainId);
-  const { data: progressData, refetch: refetchProgress } = useProgress(address, chainId);
-  const { data: canReleaseData, refetch: refetchCanRelease } = useCanRelease(address, chainId);
+  const { data: commitmentData, refetch: refetchCommitment } = useCommitment(
+    address,
+    chainId
+  );
+  const { data: progressData, refetch: refetchProgress } = useProgress(
+    address,
+    chainId
+  );
+  const { data: canReleaseData, refetch: refetchCanRelease } = useCanRelease(
+    address,
+    chainId
+  );
 
-  const [proofText, setProofText] = useState("");
-  const [selectedWeek, setSelectedWeek] = useState(1);
-
-  const { submitProof, isPending: isSubmitting, isSuccess: submitSuccess, hash: submitHash, error: submitError } = useSubmitProof(chainId);
-  const { release, isPending: isReleasing, isSuccess: releaseSuccess, hash: releaseHash, error: releaseError } = useRelease(chainId);
+  const {
+    release,
+    isPending: isReleasing,
+    isSuccess: releaseSuccess,
+    hash: releaseHash,
+    error: releaseError,
+  } = useRelease(chainId);
 
   const contractConfig = getContractConfig(chainId);
   const isSupported = SUPPORTED_CHAINS.includes(chainId);
 
   const commitment = formatCommitment(commitmentData);
-  const progress = progressData as { completedWeeks: bigint; failedWeeks: bigint; totalWeeks: bigint } | undefined;
   const canRelease = canReleaseData as boolean | undefined;
-
-  const handleSubmitProof = async () => {
-    if (!proofText.trim()) {
-      alert("Please enter your learning proof");
-      return;
-    }
-
-    try {
-      // For now, use proof text as URI (in production, this would be IPFS hash)
-      const proofURI = `data:text/plain,${encodeURIComponent(proofText)}`;
-      await submitProof(selectedWeek, proofURI);
-    } catch (err) {
-      console.error("Submit proof error:", err);
-    }
-  };
 
   const handleRelease = async () => {
     try {
@@ -65,16 +68,20 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-900 to-black text-white">
+    <div className="min-h-screen bg-white text-black">
       {/* Header */}
-      <header className="border-b border-gray-800">
+      <header className="border-b-2 border-black">
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
-            <span className="text-2xl">🎯</span>
-            <span className="text-xl font-bold">StakeCommit</span>
+            <span className="text-2xl font-black tracking-tighter">
+              STAKECOMMIT
+            </span>
           </Link>
           <div className="flex items-center gap-4">
-            <Link href="/stake" className="text-gray-400 hover:text-white transition-colors">
+            <Link
+              href="/stake"
+              className="text-sm font-bold uppercase tracking-wide hover:underline"
+            >
               New Commitment
             </Link>
             <WalletConnect />
@@ -82,272 +89,252 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-4 py-12">
+      <main className="max-w-6xl mx-auto px-4 py-8">
+        {/* Page Title */}
         <div className="flex items-center justify-between mb-8">
-          <h1 className="text-3xl font-bold">Your Dashboard</h1>
-          <button
-            onClick={refetchAll}
-            className="px-4 py-2 bg-gray-800 hover:bg-gray-700 rounded-lg text-sm transition-colors"
-          >
+          <h1 className="text-4xl font-black uppercase tracking-tight">
+            Your Dashboard
+          </h1>
+          <button onClick={refetchAll} className="brutal-btn-outline brutal-btn">
             Refresh
           </button>
         </div>
 
         {!isConnected ? (
-          <div className="bg-gray-800/50 rounded-xl p-8 text-center border border-gray-700">
-            <div className="text-5xl mb-4">🔗</div>
-            <h2 className="text-xl font-semibold mb-2">Connect Your Wallet</h2>
-            <p className="text-gray-400 mb-6">
-              Connect your wallet to view your commitment.
+          <div className="brutal-card p-12 text-center">
+            <div className="text-6xl mb-6">🔗</div>
+            <h2 className="text-2xl font-black uppercase mb-4">
+              Connect Your Wallet
+            </h2>
+            <p className="text-[var(--muted-foreground)] mb-8 max-w-md mx-auto">
+              Connect your wallet to view your commitment and track your
+              learning progress.
             </p>
             <div className="flex justify-center">
               <WalletConnect />
             </div>
           </div>
         ) : !isSupported || !contractConfig?.address ? (
-          <div className="bg-yellow-900/30 rounded-xl p-8 text-center border border-yellow-700">
-            <div className="text-5xl mb-4">⚠️</div>
-            <h2 className="text-xl font-semibold mb-2">
+          <div className="brutal-card p-12 text-center bg-[var(--warning-bg)]">
+            <div className="text-6xl mb-6">⚠️</div>
+            <h2 className="text-2xl font-black uppercase mb-4">
               {!isSupported ? "Unsupported Network" : "Contract Not Deployed"}
             </h2>
-            <p className="text-gray-300">
+            <p className="max-w-md mx-auto">
               Please switch to Base Sepolia to use StakeCommit.
             </p>
           </div>
         ) : !commitment || commitment.stakeAmount === "0" ? (
-          <div className="bg-gray-800/50 rounded-xl p-8 text-center border border-gray-700">
-            <div className="text-5xl mb-4">📝</div>
-            <h2 className="text-xl font-semibold mb-2">No Active Commitment</h2>
-            <p className="text-gray-400 mb-6">
-              You haven't made a learning commitment yet.
+          <div className="brutal-card p-12 text-center">
+            <div className="text-6xl mb-6">📝</div>
+            <h2 className="text-2xl font-black uppercase mb-4">
+              No Active Commitment
+            </h2>
+            <p className="text-[var(--muted-foreground)] mb-8 max-w-md mx-auto">
+              You haven't made a learning commitment yet. Start your journey
+              today!
             </p>
-            <Link
-              href="/stake"
-              className="inline-block px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium transition-colors"
-            >
+            <Link href="/stake" className="brutal-btn">
               Make a Commitment
             </Link>
           </div>
         ) : (
-          <div className="space-y-6">
-            {/* Commitment Overview */}
-            <div className="bg-gray-800/50 rounded-xl p-6 border border-gray-700">
-              <h2 className="text-xl font-semibold mb-4">Your Commitment</h2>
-              <div className="grid md:grid-cols-2 gap-6">
-                <div className="space-y-3">
-                  <div>
-                    <span className="text-gray-400 text-sm">Learning Goal</span>
-                    <p className="font-medium">{commitment.learningGoal}</p>
-                  </div>
-                  <div>
-                    <span className="text-gray-400 text-sm">Stake Amount</span>
-                    <p className="font-mono text-lg">{commitment.stakeAmount} ETH</p>
-                  </div>
-                  <div>
-                    <span className="text-gray-400 text-sm">Started</span>
-                    <p>{commitment.startTime.toLocaleDateString()}</p>
-                  </div>
-                </div>
-                <div className="space-y-3">
-                  <div>
-                    <span className="text-gray-400 text-sm">Progress</span>
-                    <p className="text-lg">
-                      <span className="text-green-400">{commitment.completedWeeks}</span>
-                      {" / "}
-                      <span>{commitment.totalWeeks}</span>
-                      {" weeks completed"}
-                    </p>
-                  </div>
-                  <div>
-                    <span className="text-gray-400 text-sm">Failed Weeks</span>
-                    <p className={commitment.failedWeeks > 0 ? "text-red-400" : ""}>
-                      {commitment.failedWeeks}
-                    </p>
-                  </div>
-                  <div>
-                    <span className="text-gray-400 text-sm">Status</span>
-                    <p>
-                      {commitment.released ? (
-                        <span className="text-green-400">Released</span>
-                      ) : commitment.forfeited ? (
-                        <span className="text-red-400">Forfeited</span>
-                      ) : (
-                        <span className="text-blue-400">Active</span>
-                      )}
-                    </p>
+          <div className="space-y-8">
+            {/* Hero Section */}
+            <div className="brutal-card-inverted p-8">
+              <div className="flex items-start justify-between">
+                <div>
+                  <p className="text-sm uppercase tracking-wide opacity-70 mb-2">
+                    Your Learning Journey
+                  </p>
+                  <h2 className="text-3xl font-black mb-4">
+                    {commitment.learningGoal}
+                  </h2>
+                  <div className="flex gap-6 text-sm">
+                    <div>
+                      <span className="opacity-70">Stake:</span>{" "}
+                      <span className="font-bold">{commitment.stakeAmount} ETH</span>
+                    </div>
+                    <div>
+                      <span className="opacity-70">Started:</span>{" "}
+                      <span className="font-bold">
+                        {commitment.startTime.toLocaleDateString()}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="opacity-70">Status:</span>{" "}
+                      <span
+                        className={`font-bold ${
+                          commitment.released
+                            ? "text-green-400"
+                            : commitment.forfeited
+                            ? "text-red-400"
+                            : "text-blue-400"
+                        }`}
+                      >
+                        {commitment.released
+                          ? "COMPLETE"
+                          : commitment.forfeited
+                          ? "FORFEITED"
+                          : "ACTIVE"}
+                      </span>
+                    </div>
                   </div>
                 </div>
+
+                {!commitment.released && !commitment.forfeited && (
+                  <Link href="#submit" className="brutal-btn bg-white text-black">
+                    Submit Proof
+                  </Link>
+                )}
               </div>
             </div>
 
-            {/* Progress Bar */}
-            <div className="bg-gray-800/50 rounded-xl p-6 border border-gray-700">
-              <h3 className="text-lg font-semibold mb-4">Weekly Progress</h3>
-              <div className="flex gap-2">
-                {Array.from({ length: commitment.totalWeeks }).map((_, i) => {
-                  const weekNum = i + 1;
-                  const isCompleted = weekNum <= commitment.completedWeeks;
-                  const isFailed = weekNum <= commitment.failedWeeks;
-                  const isCurrent = weekNum === commitment.completedWeeks + 1;
+            {/* Stats Grid */}
+            <div className="grid md:grid-cols-2 gap-8">
+              {/* Week Progress */}
+              <WeekProgress
+                totalWeeks={commitment.totalWeeks}
+                completedWeeks={commitment.completedWeeks}
+                failedWeeks={commitment.failedWeeks}
+              />
 
-                  return (
-                    <div
-                      key={weekNum}
-                      className={`flex-1 h-12 rounded-lg flex items-center justify-center font-medium transition-all ${
-                        isCompleted
-                          ? "bg-green-600 text-white"
-                          : isFailed
-                          ? "bg-red-600 text-white"
-                          : isCurrent
-                          ? "bg-blue-600 text-white ring-2 ring-blue-400"
-                          : "bg-gray-700 text-gray-400"
-                      }`}
-                    >
-                      Week {weekNum}
-                    </div>
-                  );
-                })}
-              </div>
+              {/* Pool Stats */}
+              <PoolStats
+                poolFunds={MOCK_POOL_DATA.poolFunds}
+                completers={MOCK_POOL_DATA.completers}
+                activeLearners={MOCK_POOL_DATA.activeLearners}
+                totalStaked={MOCK_POOL_DATA.totalStaked}
+                userStake={commitment.stakeAmount}
+              />
             </div>
 
             {/* Submit Proof Section */}
             {!commitment.released && !commitment.forfeited && (
-              <div className="bg-gradient-to-r from-blue-900/30 to-purple-900/30 rounded-xl p-6 border border-blue-800/50">
-                <h3 className="text-lg font-semibold mb-4">Submit Weekly Proof</h3>
-
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">
-                      Week Number
-                    </label>
-                    <select
-                      value={selectedWeek}
-                      onChange={(e) => setSelectedWeek(Number(e.target.value))}
-                      className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white"
-                    >
-                      {Array.from({ length: commitment.totalWeeks }).map((_, i) => (
-                        <option key={i + 1} value={i + 1}>
-                          Week {i + 1}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">
-                      What did you learn this week?
-                    </label>
-                    <textarea
-                      value={proofText}
-                      onChange={(e) => setProofText(e.target.value)}
-                      placeholder="Describe what you learned, what you built, any challenges you faced, and how you grew..."
-                      className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-                      rows={6}
-                    />
-                    <p className="text-xs text-gray-500 mt-2">
-                      This will be evaluated by Claude AI across 4 dimensions: Authenticity, Depth, Application, Progress
-                    </p>
-                  </div>
-
-                  {submitError && (
-                    <div className="bg-red-900/30 rounded-lg p-4 border border-red-700">
-                      <p className="text-red-400 text-sm">{submitError.message}</p>
-                    </div>
-                  )}
-
-                  {submitSuccess && submitHash && (
-                    <div className="bg-green-900/30 rounded-lg p-4 border border-green-700">
-                      <p className="text-green-400 font-semibold mb-2">Proof Submitted!</p>
-                      <a
-                        href={`${contractConfig?.explorer}/tx/${submitHash}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-blue-400 hover:text-blue-300 text-sm"
-                      >
-                        View transaction
-                      </a>
-                    </div>
-                  )}
-
-                  <button
-                    onClick={handleSubmitProof}
-                    disabled={isSubmitting || !proofText.trim()}
-                    className="w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 rounded-lg font-medium transition-colors disabled:cursor-not-allowed"
-                  >
-                    {isSubmitting ? "Submitting..." : "Submit Proof"}
-                  </button>
-                </div>
+              <div id="submit" className="brutal-card p-8">
+                <h3 className="text-2xl font-black uppercase mb-4">
+                  Submit Week {commitment.completedWeeks + 1} Proof
+                </h3>
+                <p className="text-[var(--muted-foreground)] mb-6">
+                  Share what you learned this week. AI will evaluate for authenticity,
+                  depth, application, and progress. Pass 75%+ weeks to get your stake back!
+                </p>
+                <Link
+                  href={`/submit?week=${commitment.completedWeeks + 1}&goal=${encodeURIComponent(commitment.learningGoal)}`}
+                  className="brutal-btn inline-block"
+                >
+                  Submit Week {commitment.completedWeeks + 1} →
+                </Link>
               </div>
             )}
 
             {/* Release Section */}
             {canRelease && !commitment.released && !commitment.forfeited && (
-              <div className="bg-green-900/30 rounded-xl p-6 border border-green-700">
-                <h3 className="text-lg font-semibold mb-4 text-green-400">
-                  Congratulations! You can release your stake!
-                </h3>
-                <p className="text-gray-300 mb-4">
-                  You've completed all {commitment.totalWeeks} weeks. Claim your {commitment.stakeAmount} ETH back.
-                </p>
+              <div className="brutal-card p-8 bg-[var(--success-bg)]">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-2xl font-black uppercase mb-2 text-green-700">
+                      🎉 Congratulations!
+                    </h3>
+                    <p className="text-green-800">
+                      You've completed all {commitment.totalWeeks} weeks. Claim
+                      your {commitment.stakeAmount} ETH back + your bonus from the
+                      community pool!
+                    </p>
+                  </div>
+
+                  <button
+                    onClick={handleRelease}
+                    disabled={isReleasing}
+                    className="brutal-btn bg-green-700 text-white border-green-700"
+                  >
+                    {isReleasing ? "Releasing..." : "Claim Stake + Bonus"}
+                  </button>
+                </div>
 
                 {releaseError && (
-                  <div className="bg-red-900/30 rounded-lg p-4 border border-red-700 mb-4">
-                    <p className="text-red-400 text-sm">{releaseError.message}</p>
+                  <div className="mt-4 p-4 bg-[var(--error-bg)] border-2 border-red-700">
+                    <p className="text-red-700 text-sm">{releaseError.message}</p>
                   </div>
                 )}
 
                 {releaseSuccess && releaseHash && (
-                  <div className="bg-green-900/50 rounded-lg p-4 border border-green-600 mb-4">
-                    <p className="text-green-400 font-semibold mb-2">Stake Released!</p>
+                  <div className="mt-4 p-4 bg-white border-2 border-green-700">
+                    <p className="text-green-700 font-bold mb-2">
+                      Stake Released!
+                    </p>
                     <a
                       href={`${contractConfig?.explorer}/tx/${releaseHash}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-blue-400 hover:text-blue-300 text-sm"
+                      className="text-sm underline hover:no-underline"
                     >
-                      View transaction
+                      View transaction →
                     </a>
                   </div>
                 )}
-
-                <button
-                  onClick={handleRelease}
-                  disabled={isReleasing}
-                  className="w-full py-3 bg-green-600 hover:bg-green-700 disabled:bg-gray-600 rounded-lg font-medium transition-colors disabled:cursor-not-allowed"
-                >
-                  {isReleasing ? "Releasing..." : `Release ${commitment.stakeAmount} ETH`}
-                </button>
               </div>
             )}
 
             {/* Forfeited Notice */}
             {commitment.forfeited && (
-              <div className="bg-red-900/30 rounded-xl p-6 border border-red-700 text-center">
-                <div className="text-4xl mb-4">😔</div>
-                <h3 className="text-lg font-semibold mb-2 text-red-400">
+              <div className="brutal-card p-8 bg-[var(--error-bg)] text-center">
+                <div className="text-6xl mb-4">😔</div>
+                <h3 className="text-2xl font-black uppercase mb-2 text-red-700">
                   Commitment Forfeited
                 </h3>
-                <p className="text-gray-300">
-                  Your stake of {commitment.stakeAmount} ETH was forfeited due to missed evaluations.
+                <p className="text-red-800 max-w-md mx-auto">
+                  Your stake of {commitment.stakeAmount} ETH was forfeited. But
+                  don't give up - your stake went to the community pool to help
+                  other learners succeed!
                 </p>
+                <Link href="/stake" className="brutal-btn mt-6">
+                  Try Again
+                </Link>
               </div>
             )}
 
             {/* Released Notice */}
             {commitment.released && (
-              <div className="bg-green-900/30 rounded-xl p-6 border border-green-700 text-center">
-                <div className="text-4xl mb-4">🎉</div>
-                <h3 className="text-lg font-semibold mb-2 text-green-400">
+              <div className="brutal-card p-8 bg-[var(--success-bg)] text-center">
+                <div className="text-6xl mb-4">🎉</div>
+                <h3 className="text-2xl font-black uppercase mb-2 text-green-700">
                   Commitment Complete!
                 </h3>
-                <p className="text-gray-300">
-                  You successfully completed your learning goal and received your stake back.
+                <p className="text-green-800 max-w-md mx-auto">
+                  You successfully completed your learning goal and received your
+                  stake back. Keep learning!
                 </p>
+                <Link href="/stake" className="brutal-btn mt-6">
+                  Start New Journey
+                </Link>
               </div>
             )}
           </div>
         )}
       </main>
+
+      {/* Footer */}
+      <footer className="border-t-2 border-black mt-16">
+        <div className="max-w-6xl mx-auto px-4 py-8">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-mono text-[var(--muted-foreground)]">
+              StakeCommit - Cooperative Learning Accountability
+            </p>
+            <div className="flex gap-4 text-sm">
+              <Link href="/optimizer" className="hover:underline">
+                Optimizer
+              </Link>
+              <Link href="/submit" className="hover:underline">
+                Evaluate
+              </Link>
+              <Link href="/path" className="hover:underline">
+                Learning Path
+              </Link>
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

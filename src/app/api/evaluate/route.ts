@@ -35,9 +35,25 @@ export async function POST(request: NextRequest) {
       learningGoal,
     });
 
-    // Return result with trace URL
+    // Transform result to match frontend expectations
+    const dimensions = [
+      { name: "Authenticity", score: result.authenticity.score, feedback: result.authenticity.reasoning },
+      { name: "Depth", score: result.depth.score, feedback: result.depth.reasoning },
+      { name: "Application", score: result.application.score, feedback: result.application.reasoning },
+      { name: "Progress", score: result.progress.score, feedback: result.progress.reasoning },
+    ];
+
+    // Calculate overall feedback based on pass/fail
+    const overallFeedback = result.passed
+      ? "Great work! Your learning proof demonstrates genuine understanding and effort. Keep up the momentum!"
+      : "Your submission shows some effort, but needs more depth or authenticity. Focus on demonstrating real understanding and application of concepts.";
+
+    // Return result with trace URL in format frontend expects
     return NextResponse.json({
-      ...result,
+      passed: result.passed,
+      overallScore: result.overall,
+      overallFeedback,
+      dimensions,
       traceId,
       traceUrl: getTraceUrl(traceId),
     });

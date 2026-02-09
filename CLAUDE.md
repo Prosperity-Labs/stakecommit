@@ -5,3 +5,36 @@
 
 *No recent activity*
 </claude-mem-context>
+
+# Startup Scripts
+
+## OBS Freeze Monitor (Run to protect recordings)
+Monitors OBS recordings for screen freezes and auto-restarts recording.
+
+```bash
+cd /home/prosperitylabs/Desktop/development/obs-freeze-monitor
+source venv/bin/activate
+python obs_freeze_monitor.py -p YOUR_PASSWORD
+```
+
+**Location:** `/home/prosperitylabs/Desktop/development/obs-freeze-monitor/`
+
+**Requires:** OBS running with WebSocket enabled (Tools → WebSocket Server Settings)
+
+# Research Notes & Ideas
+
+## Pattern: Automatic Usage Optimization via System Memory
+**Source:** Video timestamp 49:00
+
+**The Pattern:**
+1. Detect repeated usage patterns in the graph of tools, prompts, and external calls
+2. Create a system memory of these patterns
+3. Store in claude-mem so it automatically optimizes usage next time by injecting into context
+
+**Why it's valuable:**
+- Observational learning from actual usage
+- Automatic optimization without manual configuration
+- Context-aware efficiency improvements
+- Self-improving system based on real behavior patterns
+
+**Implementation direction:** claude-mem could track tool/prompt combinations that succeed, then proactively inject relevant patterns when similar contexts arise.

@@ -11,6 +11,7 @@ import { getContractConfig } from "@/lib/contracts";
 function SubmitContent() {
   const searchParams = useSearchParams();
   const weekParam = searchParams.get("week");
+  const goalParam = searchParams.get("goal");
   const { address, isConnected } = useAccount();
   const chainId = useChainId();
   const { data: commitmentData } = useCommitment(address, chainId);
@@ -20,7 +21,7 @@ function SubmitContent() {
 
   const [proofText, setProofText] = useState("");
   const [projectLink, setProjectLink] = useState("");
-  const [learningGoal, setLearningGoal] = useState("");
+  const [learningGoal, setLearningGoal] = useState(goalParam || "");
   const [weekNumber, setWeekNumber] = useState(weekParam ? parseInt(weekParam) : 1);
   const [isEvaluating, setIsEvaluating] = useState(false);
   const [evaluationResult, setEvaluationResult] = useState<any>(null);
@@ -76,16 +77,24 @@ function SubmitContent() {
   return (
     <div className="min-h-screen bg-white text-black">
       {/* Header */}
-      <header className="border-b border-gray-200">
+      <header className="border-b-2 border-black">
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-          <Link href="/" className="text-2xl font-bold">StakeCommit</Link>
-          <WalletConnect />
+          <Link href="/" className="text-2xl font-black tracking-tighter">STAKECOMMIT</Link>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/dashboard"
+              className="text-sm font-bold uppercase tracking-wide hover:underline"
+            >
+              Dashboard
+            </Link>
+            <WalletConnect />
+          </div>
         </div>
       </header>
 
       <main className="max-w-3xl mx-auto px-4 py-8">
-        <Link href={commitment ? "/path" : "/"} className="text-gray-600 hover:text-black mb-6 inline-block">
-          ← Back
+        <Link href={commitment ? "/dashboard" : "/"} className="text-gray-600 hover:text-black mb-6 inline-block">
+          ← {commitment ? "Back to Dashboard" : "Home"}
         </Link>
 
         <h1 className="text-3xl font-bold mb-2">
@@ -170,12 +179,12 @@ function SubmitContent() {
 
             {/* Actions */}
             <div className="flex gap-4">
-              {evaluationResult.passed && commitment ? (
+              {evaluationResult.passed ? (
                 <Link
-                  href="/path"
+                  href="/dashboard"
                   className="flex-1 bg-black text-white p-4 text-center font-bold hover:bg-gray-800 transition-colors"
                 >
-                  Continue to Week {weekNumber + 1} →
+                  Back to Dashboard →
                 </Link>
               ) : (
                 <button

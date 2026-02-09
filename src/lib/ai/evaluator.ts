@@ -74,20 +74,20 @@ export function validatePassing(result: EvaluationResult): {
 } {
   const reasons: string[] = [];
 
-  if (result.overall < 70) {
-    reasons.push(`Overall score ${result.overall} is below 70`);
+  if (result.overall < 60) {
+    reasons.push(`Overall score ${result.overall} is below 60`);
   }
 
-  if (result.authenticity.score < 60) {
+  if (result.authenticity.score < 50) {
     reasons.push(
-      `Authenticity score ${result.authenticity.score} is below 60`
+      `Authenticity score ${result.authenticity.score} is below 50`
     );
   }
 
   const dimensions = ["depth", "application", "progress"] as const;
   for (const dim of dimensions) {
-    if (result[dim].score < 50) {
-      reasons.push(`${dim} score ${result[dim].score} is below 50`);
+    if (result[dim].score < 40) {
+      reasons.push(`${dim} score ${result[dim].score} is below 40`);
     }
   }
 
